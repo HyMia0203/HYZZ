@@ -22,7 +22,28 @@
   h1 { font-size:18px; }
   .head-btns { display:flex; gap:8px; flex-shrink:0; }
   .head-btns button { padding:8px 14px; font-size:14px; }
+  .add-top { background:#3370ff; color:#fff; }
   .theme-btn { background:var(--ghost-bg); color:var(--text); }
+  .form-area { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border-radius:14px; padding:14px; box-shadow:var(--shadow); }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:13px; color:var(--sub); margin-bottom:6px; }
+  input[type=text], input[type=url], textarea {
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:15px; background:var(--input-bg); color:var(--text);
+  }
+  textarea { resize:vertical; min-height:56px; }
+  .row2 { display:flex; gap:12px; }
+  .row2 .field { flex:1; }
+  .check { display:flex; align-items:center; gap:14px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--input-bg); }
+  .check label { display:flex; align-items:center; gap:6px; font-size:15px; color:var(--text); }
+  .check input { width:18px; height:18px; accent-color:#3370ff; }
+  .url-row { display:flex; gap:8px; }
+  .url-row input { flex:1; }
+  .copy-mini { flex:0 0 76px; padding:10px; border:none; border-radius:10px; background:var(--ghost-bg); color:var(--text); font-size:14px; cursor:pointer; }
+  .btns { display:flex; gap:10px; margin-top:4px; }
+  button { flex:1; padding:12px; border:none; border-radius:10px; font-size:15px; cursor:pointer; }
+  .primary { background:#3370ff; color:#fff; }
+  .ghost { background:var(--ghost-bg); color:var(--text); flex:0 0 90px; }
   .list { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
   .item { background:var(--card); border-radius:14px; padding:13px 14px; box-shadow:var(--shadow); }
   .item-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
@@ -34,8 +55,12 @@
   .tag-money { background:#fff3e0; color:#e8740f; }
   .url-line { display:flex; align-items:center; gap:8px; }
   .item-url { font-size:13px; color:var(--link); word-break:break-all; text-decoration:none; flex:1; }
-  .copy-btn { flex:0 0 72px; padding:6px 8px; font-size:12px; border-radius:8px; background:var(--ghost-bg); color:var(--text); border:none; cursor:pointer; }
+  .copy-btn { flex:0 0 72px; padding:6px 8px; font-size:12px; border-radius:8px; background:var(--ghost-bg); color:var(--text); }
   .item-note { font-size:13px; color:var(--sub); margin-top:6px; white-space:pre-wrap; word-break:break-all; }
+  .op { display:flex; gap:6px; flex-shrink:0; }
+  .op button { padding:6px 10px; font-size:13px; border-radius:8px; }
+  .e { background:#fff3e0; color:#e8740f; }
+  .d { background:#fdecea; color:#e54848; }
   .empty { text-align:center; color:var(--sub); padding:40px 0; font-size:14px; }
   .count { font-size:13px; color:var(--sub); margin:10px 2px; }
   .copied { color:#1e8e3e !important; }
@@ -47,293 +72,143 @@
     <h1>🐦 海燕桑の站子品鉴</h1>
     <div class="head-btns">
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 夜间</button>
+      <button class="add-top" onclick="addFormCard()">＋新增</button>
     </div>
   </div>
+  <div class="form-area" id="formArea"></div>
   <div class="count" id="count"></div>
   <div class="list" id="list"></div>
 </div>
 <script>
-const THEME_KEY = "record_theme";
-
-// 写死全部数据
-const dataList = [
-  {
-    name:"🍊橘子汽水",
-    checked:"yes",
-    money:"0.5",
-    url:"https://juziqishui.net/register?aff=wJWP",
-    note:"老站，我主要吃4a，总体还行，常吃前缀：[薄荷奶绿]0.075，薄甲。[草莓牛奶]0.08，甲很厚很厚，其他前缀我没吃"
-  },
-  {
-    name:"聚梦",
-    checked:"yes",
-    money:"1",
-    url:"https://api.jumengai.net/sign-up?aff=6pq0",
-    note:"有空回检测。中规中矩。[企业E]价格0.11，[vertex逆次]价格0.14，这两个是我爱吃的，吃[企业E]比较多。[满血Ais]0.08，我觉得ais渠道的都有点笨，不爱吃。还有个[网逆]0.06，很便宜，还没吃过"
-  },
-  {
-    name:"舒芙蕾",
-    checked:"yes",
-    money:"忘了是多少了，好像是0.5",
-    url:"https://shufulei.net/register?aff=HVvp",
-    note:"之前爱吃[AS逆]没了QAQ，现在4a还有[反重力-0.2][官逆-0.06][ver逆-0.18]，吃了ver逆还不错"
-  },
-  {
-    name:"白柚猫",
-    checked:"yes",
-    money:"0.5",
-    url:"https://api.baiyounico.xyz/sign-up?aff=QI5o",
-    note:"个人常吃的站子。中规中矩。之前爱吃的模型没了，现在主吃[按次]gemini-4-argon，0.1。"
-  },
-  {
-    name:"‼️可萌‼️",
-    checked:"yes",
-    money:"给挺多的",
-    url:"https://api456.me/sign-up?aff=ELTE",
-    note:"水，非常水，从未见过如此之水站，你跟肖恩坐一桌去。可以当副api使用"
-  },
-  {
-    name:"🍐梨叙",
-    checked:"no",
-    money:"0.5",
-    url:"https://api.xrl.org.cn/sign-up?aff=murX",
-    note:"有空回补偿。梨叙的权威毋庸置疑，站长跟管理很有趣，群氛围好，模型都挺好吃的，我常吃【ep】0.125。"
-  },
-  {
-    name:"月栖",
-    checked:"yes",
-    money:"我忘了",
-    url:"https://yueqiai.top/sign-up?aff=f7V6",
-    note:"好吃，我经常吃的站子，一吃一个不吱声。有空回补偿。价格基本都在0.18.「爱琴海」「殿前春」这两个是我爱吃的"
-  },
-  {
-    name:"小汐",
-    checked:"no",
-    money:"150",
-    url:"https://faxiaoxi.yunimi.org/sign-up?aff=a2W6",
-    note:"中规中矩，10块钱得1150的额度。太子最便宜的是5额度，我常吃[enterprise]，13额度一次。[E]前缀我吃着有点笨笨的。"
-  },
-  {
-    name:"长春叙",
-    checked:"no",
-    money:"0.5",
-    url:"https://changchunxu.si/sign-up?aff=mwAV",
-    note:"好吃，我爱吃0.1 gemini-4-argon。"
-  },
-  {
-    name:"龙族",
-    checked:"yes",
-    money:"我忘了",
-    url:"https://api.dragonrajai.online/sign-up?aff=yoYU",
-    note:"神一阵鬼一阵，好吃的时候非常好吃，也是我的常驻站。我爱吃[酒德亚纪]0.12。"
-  },
-  {
-    name:"AnAn",
-    checked:"no",
-    money:"0.5",
-    url:"https://api.waianan.com/sign-up?aff=NIMY",
-    note:"忘记味了，但甲很薄，有抗截断模型，太子基本都是0.7跟0.8这样子。"
-  },
-  {
-    name:"芋头饭",
-    checked:"no",
-    money:"150（1.5r）",
-    url:"https://api2.yutou.fun/sign-up?aff=cqEx",
-    note:"中规中矩，我的常驻站。爱吃[E]gemini-4-argon-c，10（0.1r）。"
-  },
-  {
-    name:"初雪TheFirstSnow",
-    checked:"yes",
-    money:"2",
-    url:"https://www.thefirstsnow.top/sign-up?aff=dlUK",
-    note:"中规中矩，我吃的不多。太子最便宜的是0.08.我爱吃0.2的[抗截断vt]和0.1[官逆]gemini-4-argon-high"
-  },
-  {
-    name:"‼️Fox‼️",
-    checked:"yes",
-    money:"进群领5r",
-    url:"https://foxapi.chat/sign-up?aff=C2p8Id",
-    note:"流口水，难吃的我不想说，你也去跟肖恩坐一桌。可以当副API来用"
-  },
-  {
-    name:"萨摩耶耶",
-    checked:"yes",
-    money:"1",
-    url:"https://samoyeye.com/sign-up?aff=IsP1",
-    note:"好吃，个人常吃。太子0.05~0.08，有空回补偿。"
-  },
-  {
-    name:"芙卡卡",
-    checked:"no",
-    money:"100🍭（3r）",
-    url:"https://api.fuka.win/sign-up?aff=uHpU",
-    note:"中规中矩吧，我吃的是[鸢尾花]3🍭（0.09）和[薰衣草]8🍭（0.24）"
-  },
-  {
-    name:"大胃王",
-    checked:"yes",
-    money:"1.5",
-    url:"https://bigeater.art/sign-up?aff=K6VL",
-    note:"中规中矩，太子最便宜的是0.06，有抗截断模型，个人爱吃【酥油茶-抗/en-0.125】"
-  },
-  {
-    name:"星港",
-    checked:"no",
-    money:"3",
-    url:"https://xinggangai.com/sign-up?aff=nf2a",
-    note:"我觉得还不错，太子最便宜的0.06，我个人爱吃水蜜桃0.096和冰淇凌0.135"
-  },
-  {
-    name:"小黑小白汪",
-    checked:"no",
-    money:"2",
-    url:"https://www.heibaiwoof.com/sign-up?aff=yTgZ",
-    note:"好久没吃了暂不评价，太子0.07~0.15"
-  },
-  {
-    name:"甜橙派",
-    checked:"no",
-    money:"100",
-    url:"https://i.orangepie.org/sign-up?aff=zRaJ",
-    note:"中规中矩，我吃的是[曲奇]14🍊（0.14）最便宜的是5.5🍊（0.055）"
-  },
-  {
-    name:"即享",
-    checked:"no",
-    money:"",
-    url:"https://cn.jixiangai.xyz/sign-up?aff=wR1Z",
-    note:"有抗截断和薄甲太子"
-  },
-  {
-    name:"🐹吱吱",
-    checked:"no",
-    money:"0.5还是1.5来着",
-    url:"https://api.zhi.lat/sign-up?aff=PDiO",
-    note:"最近爱吃的站子，[蜂蛹]0.12，[西兰花]0.07"
-  },
-  {
-    name:"梧桐",
-    checked:"yes",
-    money:"进群领，忘了多少了",
-    url:"https://dashboard.xn--yetz8zph173g.work/register?aff=cJop",
-    note:"是我经常吃的站子，太子便宜的是0.08，我常吃的[青梅]0.19"
-  },
-  {
-    name:"双子星",
-    checked:"no",
-    money:"10💎（1r）",
-    url:"https://www.onemodel8.com/register?invite=29734912",
-    note:"中规中矩，太子低至0.045，年前不涨价，我个人吃[次][抗截断]gemini-4-argon-high-thinking，0.5💎（0.05r）"
-  },
-  {
-    name:"‼️哈基米‼️",
-    checked:"yes",
-    money:"忘了",
-    url:"https://api3.gemai.cc/sign-up?aff=ruc0",
-    note:"哈基米的瓜满天飞，曾经是我最爱吃的站子，充了500多，几万次的调用，但现在真的非常水，很水。有空回补偿，签到给的还行，当副api用吧"
-  },
-  {
-    name:"noir",
-    checked:"yes",
-    money:"忘了",
-    url:"https://noir.blacknoir.cn/sign-up?aff=RVl9",
-    note:"个人常驻站，中规中矩，群里发福利挺多的，我个人吃的是【按次哈-Enterprise-0.2】"
-  },
-  {
-    name:"空悲切",
-    checked:"no",
-    money:"忘了",
-    url:"https://api.blanka.cc/sign-up?aff=PmKt",
-    note:"老站，以前很爱吃的站子，最近没怎么吃，有抗截断太子，爱吃[混合次]0.06。"
-  },
-  {
-    name:"电子蝴蝶",
-    checked:"no",
-    money:"忘了",
-    url:"https://api.ebutterfly.cc/sign-up?aff=fNMw",
-    note:"好久没吃了，暂不评价。有空回补偿，太子0.04~0.2"
+  const KEY = "record_book_v1";
+  const THEME_KEY = "record_theme";
+  let uid = 0;
+  const initData = [
+    { name:"🍊橘子汽水", checked:"yes", money:"0.5", url:"https://juziqishui.net/register?aff=wJWP", note:"老站，我主要吃4a，总体还行，常吃前缀：[薄荷奶绿]0.075，薄甲。[草莓牛奶]0.08，甲很厚很厚，其他前缀我没吃" },
+    { name:"聚梦", checked:"yes", money:"1", url:"https://api.jumengai.net/sign-up?aff=6pq0", note:"有空回检测。中规中矩。[企业E]价格0.11，[vertex逆次]价格0.14，这两个是我爱吃的，吃[企业E]比较多。[满血Ais]0.08，我觉得ais渠道的都有点笨，不爱吃。还有个[网逆]0.06，很便宜，还没吃过" },
+    { name:"舒芙蕾", checked:"yes", money:"忘了是多少了，好像是0.5", url:"https://shufulei.net/register?aff=HVvp", note:"之前爱吃[AS逆]没了QAQ，现在4a还有[反重力-0.2][官逆-0.06][ver逆-0.18]，吃了ver逆还不错" },
+    { name:"白柚猫", checked:"yes", money:"0.5", url:"https://api.baiyounico.xyz/sign-up?aff=QI5o", note:"个人常吃的站子。中规中矩。之前爱吃的模型没了，现在主吃[按次]gemini-4-argon，0.1。" },
+    { name:"‼️可萌‼️", checked:"yes", money:"给挺多的", url:"https://api456.me/sign-up?aff=ELTE", note:"水，非常水，从未见过如此之水站，你跟肖恩坐一桌去。可以当副api使用" },
+    { name:"🍐梨叙", checked:"no", money:"0.5", url:"https://api.xrl.org.cn/sign-up?aff=murX", note:"有空回补偿。梨叙的权威毋庸置疑，站长跟管理很有趣，群氛围好，模型都挺好吃的，我常吃【ep】0.125。" },
+    { name:"月栖", checked:"yes", money:"我忘了", url:"https://yueqiai.top/sign-up?aff=f7V6", note:"好吃，我经常吃的站子，一吃一个不吱声。有空回补偿。价格基本都在0.18.「爱琴海」「殿前春」这两个是我爱吃的" },
+    { name:"小汐", checked:"no", money:"150", url:"https://faxiaoxi.yunimi.org/sign-up?aff=a2W6", note:"中规中矩，10块钱得1150的额度。太子最便宜的是5额度，我常吃[enterprise]，13额度一次。[E]前缀我吃着有点笨笨的。" },
+    { name:"长春叙", checked:"no", money:"0.5", url:"https://changchunxu.si/sign-up?aff=mwAV", note:"好吃，我爱吃0.1 gemini-4-argon。" },
+    { name:"龙族", checked:"yes", money:"我忘了", url:"https://api.dragonrajai.online/sign-up?aff=yoYU", note:"神一阵鬼一阵，好吃的时候非常好吃，也是我的常驻站。我爱吃[酒德亚纪]0.12。" },
+    { name:"AnAn", checked:"no", money:"0.5", url:"https://api.waianan.com/sign-up?aff=NIMY", note:"忘记味了，但甲很薄，有抗截断模型，太子基本都是0.7跟0.8这样子。" },
+    { name:"芋头饭", checked:"no", money:"150（1.5r）", url:"https://api2.yutou.fun/sign-up?aff=cqEx", note:"中规中矩，我的常驻站。爱吃[E]gemini-4-argon-c，10（0.1r）。" },
+    { name:"初雪TheFirstSnow", checked:"yes", money:"2", url:"https://www.thefirstsnow.top/sign-up?aff=dlUK", note:"中规中矩，我吃的不多。太子最便宜的是0.08.我爱吃0.2的[抗截断vt]和0.1[官逆]gemini-4-argon-high" },
+    { name:"‼️Fox‼️", checked:"yes", money:"进群领5r", url:"https://foxapi.chat/sign-up?aff=C2p8Id", note:"流口水，难吃的我不想说，你也去跟肖恩坐一桌。可以当副API来用" },
+    { name:"萨摩耶耶", checked:"yes", money:"1", url:"https://samoyeye.com/sign-up?aff=IsP1", note:"好吃，个人常吃。太子0.05~0.08，有空回补偿。" },
+    { name:"芙卡卡", checked:"no", money:"100🍭（3r）", url:"https://api.fuka.win/sign-up?aff=uHpU", note:"中规中矩吧，我吃的[鸢尾花]3🍭（0.09）和[薰衣草]8🍭（0.24）" },
+    { name:"大胃王", checked:"yes", money:"1.5", url:"https://bigeater.art/sign-up?aff=K6VL", note:"中规中矩，太子最便宜的是0.06，有抗截断模型，个人爱吃【酥油茶-抗/en-0.125】" },
+    { name:"星港", checked:"no", money:"3", url:"https://xinggangai.com/sign-up?aff=nf2a", note:"我觉得还不错，太子最便宜的0.06，我个人爱吃水蜜桃0.096和冰淇凌0.135" },
+    { name:"小黑小白汪", checked:"no", money:"2", url:"https://www.heibaiwoof.com/sign-up?aff=yTgZ", note:"好久没吃了暂不评价，太子0.07~0.15" },
+    { name:"甜橙派", checked:"no", money:"100", url:"https://i.orangepie.org/sign-up?aff=zRaJ", note:"中规中矩，我吃的是[曲奇]14🍊（0.14）最便宜的是5.5🍊（0.055）" },
+    { name:"即享", checked:"no", money:"", url:"https://cn.jixiangai.xyz/sign-up?aff=wR1Z", note:"有抗截断和薄甲太子" },
+    { name:"🐹吱吱", checked:"no", money:"0.5还是1.5来着", url:"https://api.zhi.lat/sign-up?aff=PDiO", note:"最近爱吃的站子，[蜂蛹]0.12，[西兰花]0.07" },
+    { name:"梧桐", checked:"yes", money:"进群领，忘了多少了", url:"https://dashboard.xn--yetz8zph173g.work/register?aff=cJop", note:"是我经常吃的站子，太子便宜的是0.08，我常吃的[青梅]0.19" },
+    { name:"双子星", checked:"no", money:"10💎（1r）", url:"https://www.onemodel8.com/register?invite=29734912", note:"中规中矩，太子低至0.045，年前不涨价，我个人吃[次][抗截断]gemini-4-argon-high-thinking，0.5💎（0.05r）" },
+    { name:"‼️哈基米‼️", checked:"yes", money:"忘了", url:"https://api3.gemai.cc/sign-up?aff=ruc0", note:"哈基米的瓜满天飞，曾经是我最爱吃的站子，充了500多，几万次的调用，但现在真的非常水，很水。有空回补偿，签到给的还行，当副api用吧" },
+    { name:"noir", checked:"yes", money:"忘了", url:"https://noir.blacknoir.cn/sign-up?aff=RVl9", note:"个人常驻站，中规中矩，群里发福利挺多的，我个人吃的是【按次哈-Enterprise-0.2】" },
+    { name:"空悲切", checked:"no", money:"忘了", url:"https://api.blanka.cc/sign-up?aff=PmKt", note:"老站，以前很爱吃的站子，最近没怎么吃，有抗截断太子，爱吃[混合次]0.06。" },
+    { name:"电子蝴蝶", checked:"no", money:"忘了", url:"https://api.ebutterfly.cc/sign-up?aff=fNMw", note:"好久没吃了，暂不评价。有空回补偿，太子0.04~0.2" },
+    { name:"🍪STA1N‼️", checked:"no", money:"忘了", url:"https://sta1n.ai/sign-up?aff=WZWy", note:"喜欢受虐的可以去吃这家了，瓜满天飞，管理是大爷，抗截断很厉害但你模型跑出来的简直就是一坨！不过吃的人还是很多" },
+    { name:"‼️稳‼️", checked:"no", money:"忘了", url:"https://wentoken.net/register?aff=CFQ3KNXA9V9L", note:"⚠️严肃避雷‼️稳站稳的不是模型，是管理员的心态。看似是api站，其实是机场，每天都在送人起飞。模型用不了，不退款，直接捂嘴踢人，从开站第一天至今一直有瓜，" }
+  ];
+  function load() {
+    try {
+      const local = JSON.parse(localStorage.getItem(KEY));
+      if (!local || !Array.isArray(local) || local.length === 0) { saveData(initData); return initData; }
+      return local;
+    } catch { saveData(initData); return initData; }
   }
-    {
-    name:"🍪STA1N‼️",
-    checked:"no",
-    money:"忘了",
-    url:"https://sta1n.ai/sign-up?aff=WZWy",
-    note:"喜欢受虐的可以去吃这家了，瓜满天飞，管理是大爷，抗截断很厉害但你模型跑出来的简直就是一坨！不过吃的人还是很多"
+  function saveData(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+  function applyTheme(t) {
+    document.body.setAttribute("data-theme", t);
+    document.getElementById("themeBtn").textContent = t === "dark" ? "☀️ 日间" : "🌙 夜间";
   }
-      {
-    name:"‼️稳‼️",
-    checked:"no",
-    money:"忘了",
-    url:"https://wentoken.net/register?aff=CFQ3KNXA9V9L",
-    note:"⚠️严肃避雷‼️稳站稳的不是模型，是管理员的心态。看似是api站，其实是机场，每天都在送人起飞。模型用不了，不退款，直接捂嘴踢人，从开站第一天至今一直有瓜，"
+  function toggleTheme() {
+    const cur = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, cur); applyTheme(cur);
   }
-];
-
-/* ===== 主题 ===== */
-function applyTheme(t) {
-  document.body.setAttribute("data-theme", t);
-  document.getElementById("themeBtn").textContent = t === "dark" ? "☀️ 日间" : "🌙 夜间";
-}
-function toggleTheme() {
-  const cur = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  localStorage.setItem(THEME_KEY, cur);
-  applyTheme(cur);
-}
-applyTheme(localStorage.getItem(THEME_KEY) || "light");
-
-function normalize(v) {
-  if (v === true || v === "yes") return "yes";
-  return "no";
-}
-
-async function copyText(text, btn) {
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); document.body.removeChild(ta);
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  function cardHTML(radioName) {
+    return `<div class="card form-card">
+        <div class="field"><label>名称</label><input type="text" class="f-name" placeholder="条目名称"></div>
+        <div class="row2">
+          <div class="field" style="flex:0 0 46%;"><label>签到</label><div class="check"><label><input type="radio" name="${radioName}" value="yes">有签到</label><label><input type="radio" name="${radioName}" value="no">无签到</label></div></div>
+          <div class="field"><label>试吃金额（元）</label><input type="text" class="f-money" placeholder="金额/备注均可"></div>
+        </div>
+        <div class="field"><label>链接</label><div class="url-row"><input type="url" class="f-url" placeholder="https://…"><button class="copy-mini" onclick="copyFormUrl(this)">复制</button></div></div>
+        <div class="field"><label>备注</label><textarea class="f-note" placeholder="补充说明…"></textarea></div>
+        <div class="btns"><button class="primary" onclick="saveCard(this)">保存</button><button class="ghost" onclick="removeCard(this)">删除此条</button></div>
+      </div>`;
   }
-  if (btn) {
-    const old = btn.textContent;
-    btn.textContent = "已复制";
-    btn.classList.add("copied");
-    setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1200);
+  function addFormCard() {
+    const name = "check_" + (++uid);
+    const area = document.getElementById("formArea");
+    area.insertAdjacentHTML("beforeend", cardHTML(name));
+    const card = area.lastElementChild;
+    card.scrollIntoView({behavior:"smooth", block:"nearest"});
+    return card;
   }
-}
-
-function escape(s) {
-  return String(s??"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function render(){
-  const arr = dataList;
-  const list = document.getElementById("list");
-  document.getElementById("count").textContent = arr.length ? `共 ${arr.length} 条` : "";
-  if(!arr.length){
-    list.innerHTML = '<div class="empty">暂无记录</div>';
-    return;
+  function removeCard(btn) {
+    const card = btn.closest(".form-card"); card.remove();
+    if (!document.querySelector(".form-card")) addFormCard();
   }
-  list.innerHTML = arr.map((r,i)=>`
-    <div class="item">
-      <div class="item-top">
-        <div class="item-name">${escape(r.name)}</div>
-      </div>
-      <div class="tags">
-        <span class="tag ${normalize(r.checked)==='yes'?'tag-ok':'tag-no'}">${normalize(r.checked)==='yes'?'有签到':'无签到'}</span>
-        ${r.money?.trim()!==''?`<span class="tag-money">￥${escape(r.money)}</span>`:''}
-      </div>
-      ${r.url?.trim()?`<div class="url-line">
-        <a class="item-url" href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.url)}</a>
-        <button class="copy-btn" onclick='copyText(${JSON.stringify(r.url)},this)'>复制</button>
-      </div>`:''}
-      ${r.note?.trim()?`<div class="item-note">${escape(r.note)}</div>`:''}
-    </div>
-  `).join("");
-}
-
-render();
+  function readCard(card) {
+    const name = card.querySelector(".f-name").value.trim();
+    const checked = card.querySelector("input[type=radio]:checked");
+    return { name, checked: checked ? checked.value : "", money: card.querySelector(".f-money").value.trim(), url: card.querySelector(".f-url").value.trim(), note: card.querySelector(".f-note").value.trim() };
+  }
+  function saveCard(btn) {
+    const card = btn.closest(".form-card");
+    const rec = readCard(card);
+    if (!rec.name) return alert("请填写名称");
+    const arr = load(); arr.unshift(rec); saveData(arr);
+    card.remove();
+    if (!document.querySelector(".form-card")) addFormCard();
+    render();
+  }
+  function normalize(v) { return (v === true || v === "yes") ? "yes" : "no"; }
+  function edit(i) {
+    const r = load()[i];
+    const card = addFormCard();
+    card.querySelector(".f-name").value = r.name;
+    card.querySelector(".f-money").value = r.money;
+    card.querySelector(".f-url").value = r.url;
+    card.querySelector(".f-note").value = r.note;
+    const radio = card.querySelector(`input[value="${normalize(r.checked)}"]`);
+    if (radio) radio.checked = true;
+    delSilent(i); card.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function delSilent(i) { const arr = load(); arr.splice(i,1); saveData(arr); }
+  function del(i) { if (!confirm("确定删除这条记录？")) return; delSilent(i); render(); }
+  async function copyText(text, btn) {
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }
+    if (btn) { const old = btn.textContent; btn.textContent = "已复制"; btn.classList.add("copied"); setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1200); }
+  }
+  function copyFormUrl(btn) { const input = btn.closest(".url-row").querySelector(".f-url"); copyText(input.value.trim(), btn); }
+  function copyItemUrl(i, btn) { copyText(load()[i].url, btn); }
+  function render() {
+    const arr = load();
+    const list = document.getElementById("list");
+    document.getElementById("count").textContent = arr.length ? `共 ${arr.length} 条` : "";
+    if (!arr.length) { list.innerHTML = '<div class="empty">暂无记录，添加第一条吧</div>'; return; }
+    list.innerHTML = arr.map((r,i)=>`
+      <div class="item">
+        <div class="item-top"><div class="item-name">${escape(r.name)}</div>
+          <div class="op"><button class="e" onclick="edit(${i})">编辑</button><button class="d" onclick="del(${i})">删除</button></div>
+        </div>
+        <div class="tags"><span class="tag ${normalize(r.checked)==='yes'?'tag-ok':'tag-no'}">${normalize(r.checked)==='yes'?'有签到':'无签到'}</span>${r.money!==''?`<span class="tag-money">￥${escape(r.money)}</span>`:''}</div>
+        ${r.url?`<div class="url-line"><a class="item-url" href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.url)}</a><button class="copy-btn" onclick="copyItemUrl(${i}, this)">复制</button></div>`:''}
+        ${r.note?`<div class="item-note">${escape(r.note)}</div>`:''}
+      </div>`).join("");
+  }
+  function escape(s) { return String(s??"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  addFormCard(); render();
 </script>
 </body>
 </html>
