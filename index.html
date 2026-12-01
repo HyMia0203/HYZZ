@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>海燕桑の站子品鉴</title>
+<style>
+  :root {
+    --bg:#f2f4f7; --card:#fff; --text:#1f2329; --sub:#646a73; --border:#dcdfe6;
+    --input-bg:#fafbfc; --link:#3370ff; --shadow:0 1px 4px rgba(0,0,0,.06);
+    --ghost-bg:#eef1f5; --tag-no-bg:#f2f3f5; --tag-no-text:#86909c;
+  }
+  body[data-theme="dark"] {
+    --bg:#16181d; --card:#23262d; --text:#eceef1; --sub:#9aa1ac; --border:#3a3e47;
+    --input-bg:#1c1f25; --link:#6ea8ff; --shadow:0 1px 4px rgba(0,0,0,.3);
+    --ghost-bg:#2e323a; --tag-no-bg:#33373f; --tag-no-text:#9aa1ac;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"PingFang SC",system-ui,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding:12px; padding-bottom:80px; transition:background .2s,color .2s; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .head { display:flex; justify-content:space-between; align-items:center; margin:6px 2px 12px; gap:10px; }
+  h1 { font-size:18px; }
+  .head-btns { display:flex; gap:8px; flex-shrink:0; }
+  .head-btns button { padding:8px 14px; font-size:14px; }
+  .add-top { background:#3370ff; color:#fff; }
+  .theme-btn { background:var(--ghost-bg); color:var(--text); }
+  /* 表单 */
+  .card { background:var(--card); border-radius:14px; padding:14px; box-shadow:var(--shadow); }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:13px; color:var(--sub); margin-bottom:6px; }
+  input[type=text], input[type=url], input[type=number], textarea {
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:15px; background:var(--input-bg); color:var(--text);
+  }
+  textarea { resize:vertical; min-height:56px; }
+  .row2 { display:flex; gap:12px; }
+  .row2 .field { flex:1; }
+  .check { display:flex; align-items:center; gap:14px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--input-bg); }
+  .check label { display:flex; align-items:center; gap:6px; font-size:15px; color:var(--text); }
+  .check input { width:18px; height:18px; accent-color:#3370ff; }
+  .url-row { display:flex; gap:8px; }
+  .url-row input { flex:1; }
+  .copy-mini { flex:0 0 76px; padding:10px; border:none; border-radius:10px; background:var(--ghost-bg); color:var(--text); font-size:14px; cursor:pointer; }
+  .btns { display:flex; gap:10px; margin-top:4px; }
+  button { flex:1; padding:12px; border:none; border-radius:10px; font-size:15px; cursor:pointer; }
+  .primary { background:#3370ff; color:#fff; }
+  .ghost { background:var(--ghost-bg); color:var(--text); flex:0 0 90px; }
+  /* 列表 */
+  .list { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+  .item { background:var(--card); border-radius:14px; padding:13px 14px; box-shadow:var(--shadow); }
+  .item-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .item-name { font-size:16px; font-weight:600; }
+  .tags { display:flex; gap:8px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+  .tag { font-size:12px; padding:3px 9px; border-radius:20px; }
+  .tag-ok { background:#e6f4ea; color:#1e8e3e; }
+  .tag-no { background:var(--tag-no-bg); color:var(--tag-no-text); }
+  .tag-money { background:#fff3e0; color:#e8740f; }
+  .url-line { display:flex; align-items:center; gap:8px; }
+  .item-url { font-size:13px; color:var(--link); word-break:break-all; text-decoration:none; flex:1; }
+  .copy-btn { flex:0 0 72px; padding:6px 8px; font-size:12px; border-radius:8px; background:var(--ghost-bg); color:var(--text); }
+  .item-note { font-size:13px; color:var(--sub); margin-top:6px; white-space:pre-wrap; word-break:break-all; }
+  .op { display:flex; gap:6px; flex-shrink:0; }
+  .op button { padding:6px 10px; font-size:13px; border-radius:8px; }
+  .e { background:#fff3e0; color:#e8740f; }
+  .d { background:#fdecea; color:#e54848; }
+  .empty { text-align:center; color:var(--sub); padding:40px 0; font-size:14px; }
+  .count { font-size:13px; color:var(--sub); margin:10px 2px; }
+  .copied { color:#1e8e3e !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>🐦 海燕桑の站子品鉴</h1>
+    <div class="head-btns">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 夜间</button>
+      <button class="add-top" onclick="resetForm()">＋新增</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>名称</label>
+      <input type="text" id="fName" placeholder="条目名称">
+    </div>
+
+    <div class="row2">
+      <div class="field" style="flex:0 0 46%;">
+        <label>签到</label>
+        <div class="check">
+          <label><input type="radio" name="fCheck" value="yes">有签到</label>
+          <label><input type="radio" name="fCheck" value="no">无签到</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>试吃金额（元）</label>
+        <input type="text" id="fMoney" placeholder="金额/备注均可">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>链接</label>
+      <div class="url-row">
+        <input type="url" id="fUrl" placeholder="https://…">
+        <button class="copy-mini" onclick="copyFormUrl()">复制</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>备注</label>
+      <textarea id="fNote" placeholder="补充说明…"></textarea>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="saveBtn" onclick="save()">保存</button>
+      <button class="ghost" onclick="resetForm()">＋新增</button>
+    </div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+  const KEY = "record_book_v1";
+  const THEME_KEY = "record_theme";
+  let editing = -1;
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch { return []; }
+  }
+  function saveData(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+
+  /* ===== 主题 ===== */
+  function applyTheme(t) {
+    document.body.setAttribute("data-theme", t);
+    document.getElementById("themeBtn").textContent = t === "dark" ? "☀️ 日间" : "🌙 夜间";
+  }
+  function toggleTheme() {
+    const cur = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, cur);
+    applyTheme(cur);
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+  function getCheck() {
+    const r = document.querySelector('input[name="fCheck"]:checked');
+    return r ? r.value : "";
+  }
+  function setCheck(v) {
+    document.querySelectorAll('input[name="fCheck"]').forEach(el => {
+      el.checked = el.value === v;
+    });
+  }
+  function normalize(v) {
+    if (v === true || v === "yes") return "yes";
+    return "no";
+  }
+
+  function resetForm() {
+    fName.value=""; setCheck(""); fMoney.value=""; fUrl.value=""; fNote.value="";
+    editing = -1;
+    saveBtn.textContent = "保存";
+  }
+
+  function save() {
+    const name = fName.value.trim();
+    if (!name) return alert("请填写名称");
+    const rec = {
+      name,
+      checked: getCheck(),
+      money: fMoney.value.trim(),
+      url: fUrl.value.trim(),
+      note: fNote.value.trim()
+    };
+    const arr = load();
+    if (editing >= 0) arr[editing] = rec; else arr.unshift(rec);
+    saveData(arr);
+    resetForm();
+    render();
+  }
+
+  function edit(i) {
+    const r = load()[i];
+    fName.value=r.name; setCheck(normalize(r.checked)); fMoney.value=r.money; fUrl.value=r.url; fNote.value=r.note;
+    editing = i;
+    saveBtn.textContent = "更新";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function del(i) {
+    if (!confirm("确定删除这条记录？")) return;
+    const arr = load();
+    arr.splice(i,1);
+    saveData(arr);
+    render();
+  }
+
+  /* ===== 复制 ===== */
+  async function copyText(text, btn) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta);
+    }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = "已复制";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1200);
+    }
+  }
+  function copyFormUrl() {
+    copyText(fUrl.value.trim(), document.querySelector(".copy-mini"));
+  }
+  function copyItemUrl(i, btn) {
+    copyText(load()[i].url, btn);
+  }
+
+  function render() {
+    const arr = load();
+    const list = document.getElementById("list");
+    document.getElementById("count").textContent = arr.length ? `共 ${arr.length} 条` : "";
+    if (!arr.length) { list.innerHTML = '<div class="empty">暂无记录，添加第一条吧</div>'; return; }
+    list.innerHTML = arr.map((r,i)=>`
+      <div class="item">
+        <div class="item-top">
+          <div class="item-name">${escape(r.name)}</div>
+          <div class="op">
+            <button class="e" onclick="edit(${i})">编辑</button>
+            <button class="d" onclick="del(${i})">删除</button>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag ${normalize(r.checked)==='yes'?'tag-ok':'tag-no'}">${normalize(r.checked)==='yes'?'有签到':'无签到'}</span>
+          ${r.money!==''?`<span class="tag-money">￥${escape(r.money)}</span>`:''}
+        </div>
+        ${r.url?`<div class="url-line">
+          <a class="item-url" href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.url)}</a>
+          <button class="copy-btn" onclick="copyItemUrl(${i}, this)">复制</button>
+        </div>`:''}
+        ${r.note?`<div class="item-note">${escape(r.note)}</div>`:''}
+      </div>
+    `).join("");
+  }
+
+  function escape(s) {
+    return String(s??"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  render();
+</script>
+</body>
+</html>
